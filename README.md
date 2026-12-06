@@ -6,8 +6,8 @@
 
 機兵をパーツから組み立て、タイルを並べて戦い方をプログラムし、押し寄せる魔物の群れとボスに挑むブラウザゲームです。無料・インストール不要で、PC とスマホのブラウザで遊べます。
 
-- ▶ **遊ぶ**：https://tamtomozo.github.io/robo/
-- 📖 **ゲーム紹介ページ**：https://tamtomozo.github.io/robo/lp/
+- ▶ **遊ぶ**：https://tamtomozo.github.io/robo3d/
+- 📖 **ゲーム紹介ページ**：https://tamtomozo.github.io/robo3d/lp/
 
 ## 特徴
 
@@ -26,8 +26,8 @@
 
 A free browser game: assemble a mech from parts, program how it fights by laying out circuit tiles, and send it against swarms of up to 100 creatures and the bosses beyond. No install — runs in PC and mobile browsers.
 
-- ▶ **Play**: https://tamtomozo.github.io/robo/
-- 📖 **About this game**: https://tamtomozo.github.io/robo/lp/?lang=en
+- ▶ **Play**: https://tamtomozo.github.io/robo3d/
+- 📖 **About this game**: https://tamtomozo.github.io/robo3d/lp/?lang=en
 
 ---
 
