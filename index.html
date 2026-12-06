@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- 版の番号。コミット時に .githooks/pre-commit が js・css の ?v= と version.json とあわせて書き換える -->
+<meta name="game-version" content="20261206-092441">
+<title>IRON WASTELAND — 荒野機兵戦記</title>
+<link rel="stylesheet" href="css/style.css?v=20261206-092441">
+</head>
+<body>
+
+<!-- ============================== タイトル ============================== -->
+<section id="screen-title" class="screen">
+  <div class="title-box">
+    <h1 class="title-logo">IRON<span>WASTELAND</span></h1>
+    <p class="title-sub" data-i18n="C001">荒 野 機 兵 戦 記</p>
+  </div>
+  <!-- プロローグ（下から上へ流れてループする。速さは main.js の toTitle で文章の長さから決める） -->
+  <div id="title-crawl" class="title-crawl">
+    <div class="crawl-inner" data-i18n="C002">
+      <p class="log">― 恒星間探査局　記録 第0号 ―</p>
+      <p>人類は航路の果てで<br>ひとつの惑星を見つけた。</p>
+      <p>赤錆色の大地。乾いた風。<br>大気の組成は、地球とほぼ同じ。</p>
+      <p>――あまりにも、似すぎていた。</p>
+      <p>先遣調査隊 十二名、降下。<br>七日目の交信を最後に、記録は途絶えている。</p>
+      <p>回収された音声には<br>砂の下から響く、規則正しい音と<br>隊員の最後の言葉だけが残されていた。</p>
+      <p class="warn">『……地面が、息をしている』</p>
+      <p>以来、この星への有人降下は禁じられた。</p>
+      <p>探索は、遠隔の機兵に委ねられる。<br>恐れを知らず、命令だけに従う鋼の体。<br>その頭脳に刻まれるのは<br>あなたが組んだ回路だけだ。</p>
+      <p>任務は、未知の惑星の探索。<br>荒野を進み、地の底を暴き<br>この星が隠しているものを持ち帰ること。</p>
+      <p>鉱石は、そこかしこに眠っている。<br>まるで<span class="warn">――誰かが撒いた餌のように。</span></p>
+      <p>なお、先遣隊の最後の座標からは<br>今も、救難信号が届き続けている。</p>
+      <p class="warn glitch">送信者は、確認されていない。</p>
+      <p class="log">― 降下準備、完了 ―</p>
+    </div>
+  </div>
+  <p class="title-start" data-i18n="C003">クリック または キーを押してスタート</p>
+  <!-- 言語の切り替え（i18n.js）。押すと保存して読み込み直す -->
+  <div id="lang-ctl"><button data-lang="ja">日本語</button><button data-lang="en">English</button></div>
+  <!-- ゲーム紹介ページ（lp/）へのリンク。zip 版（itch.io など）には lp/ が無いので公開先の URL を書き、別タブで開く。
+       押してもゲームを始めない・今の言語で開く（main.js の Game.init） -->
+  <a id="site-link" href="https://tamtomozo.github.io/robo/lp/" target="_blank" rel="noopener" data-i18n="C048">ゲーム紹介ページ</a>
+  <!-- セーブファイルの書き出し・読み込み（savefile.js）。暗号化した .iwsave ファイル -->
+  <div id="save-ctl">
+    <button id="btn-save-export" title="進み具合（パーツ・回路・鉱石・強化・対戦相手など）をファイルに保存します。音量・言語・表示の設定は含みません" data-i18n-title="C020" data-i18n="C018">セーブを書き出す</button>
+    <button id="btn-save-import" title="ファイルに保存した進み具合を読み込みます。今の進み具合は置き換わります" data-i18n-title="C021" data-i18n="C019">セーブを読み込む</button>
+    <input type="file" id="save-file" hidden>
+  </div>
+</section>
+
+<!-- ============================== ガレージ ============================== -->
+<section id="screen-garage" class="screen">
+  <header class="topbar">
+    <div class="logo">IRON<span>WASTELAND</span><small data-i18n="C004">荒野機兵戦記</small></div>
+    <nav class="tabs">
+      <button data-tab="assembly" class="active" data-i18n="G001">① 組立</button>
+      <button data-tab="stock" data-i18n="G002">② ブースター</button>
+      <button data-tab="upgrade" data-i18n="G003">③ 強化</button>
+      <button data-tab="circuit" data-i18n="G004">④ 回路プログラム</button>
+      <button data-tab="output" data-i18n="G005">⑤ 出力配分</button>
+      <button data-tab="sortie" data-i18n="G006">⑥ 出撃</button>
+      <button data-tab="versus" data-i18n="G156">⑦ 対戦</button>
+    </nav>
+    <div id="ore-bank" class="ore-bank"></div>
+  </header>
+  <!-- Web 版で新しい版が公開されたときのお知らせ（main.js の checkUpdate） -->
+  <div id="update-banner" class="update-banner"><span data-i18n="G007">新しいバージョンがあります</span> <button id="btn-reload" class="primary" data-i18n="G008">再読み込み</button></div>
+
+  <!-- 組立 -->
+  <div id="tab-assembly" class="tab active">
+    <div class="col skel-col">
+      <h3 data-i18n="G009">スケルトンジョイント <small>背面図・スロットをクリック</small></h3>
+      <div id="skeleton"></div>
+    </div>
+    <div class="col prev-col">
+      <canvas id="preview" width="440" height="360"></canvas>
+      <label class="chk"><input type="checkbox" id="xray"> <span data-i18n="G010">骨格（スケルトンジョイント）を透過表示</span></label>
+      <div id="stats"></div>
+    </div>
+    <div class="col parts-col">
+      <h3 id="parts-title"></h3>
+      <div id="parts-list"></div>
+    </div>
+  </div>
+
+  <!-- ブースター（レアエネミーが落とす、パーツ専用の強化モジュール） -->
+  <div id="tab-stock" class="tab">
+    <div id="stock" class="upgrade-panel stock-panel"></div>
+  </div>
+
+  <!-- 強化 -->
+  <div id="tab-upgrade" class="tab">
+    <div id="upgrade" class="upgrade-panel"></div>
+  </div>
+
+  <!-- 回路 -->
+  <div id="tab-circuit" class="tab">
+    <div id="palette" class="col"></div>
+    <div class="col circuit-col">
+      <div id="prog-slots" class="prog-slots"></div>
+      <div id="circuit-info"></div>
+      <div id="brush-info"></div>
+      <div id="circuit-grid"></div>
+      <div class="circuit-btns">
+        <button id="btn-undo" title="直前の編集を取り消す（Ctrl+Z）" data-i18n-title="G011">↶ 元に戻す</button>
+        <button id="btn-orphans" title="STARTからつながっていないタイルをすべて消去" data-i18n-title="G012">未接続タイルを消去</button>
+        <button id="btn-prog-default" data-i18n="G013">初期プログラムに戻す</button>
+        <button id="btn-prog-clear" class="danger" data-i18n="G014">全消去</button>
+      </div>
+      <div class="circuit-btns">
+        <button id="btn-prog-export" title="選んでいる回路をファイルに保存します" data-i18n-title="G151" data-i18n="G149">ファイルに書き出す</button>
+        <button id="btn-prog-import" title="ファイルの回路を、選んでいる回路に読み込みます" data-i18n-title="G155" data-i18n="G150">ファイルから読み込む</button>
+        <input type="file" id="prog-file" accept=".json,application/json" hidden>
+      </div>
+    </div>
+    <div id="inspector" class="col"></div>
+  </div>
+
+  <!-- 出力配分 -->
+  <div id="tab-output" class="tab">
+    <div class="output-panel">
+      <h2 data-i18n="G015">頭部B：出力レギュレーター</h2>
+      <p id="reg-name"></p>
+      <div class="ratio-row">
+        <div class="ratio-lab arm"><span data-i18n="G016">腕（攻撃）</span><b id="arm-pct">50%</b></div>
+        <input type="range" id="ratio" min="0" max="100" step="5">
+        <div class="ratio-lab leg"><span data-i18n="G017">脚（機動）</span><b id="leg-pct">50%</b></div>
+      </div>
+      <div class="ratio-bar">
+        <div id="ratio-arm"></div><div id="ratio-leg"></div>
+        <i id="lim-l"></i><i id="lim-r"></i>
+      </div>
+      <table id="output-table"></table>
+      <div class="note" data-i18n="G018">
+        <p>胴体のジェネレーター出力を、腕と脚に配分します。腕に回すほど威力・連射・装填が向上し、脚に回すほど速度・旋回が向上します。（括弧内は 50% 配分との差）</p>
+        <p>戦闘中も <kbd>Q</kbd> / <kbd>E</kbd> キー、または回路の「⚡出力」タイルで配分を切り替えられます。</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- 出撃 -->
+  <div id="tab-sortie" class="tab">
+    <div class="sortie">
+      <h2 id="sortie-title"></h2>
+      <div id="field-select" class="field-select"></div>
+      <div id="floor-select" class="floor-select"></div>
+      <div class="cnt-row">
+        <label for="enemyCount" data-i18n="G019">1地区あたりのエネミー数</label>
+        <input type="range" id="enemyCount" min="20" max="100" step="1">
+        <b id="enemyCountVal"></b>
+      </div>
+      <div id="composition"></div>
+      <div id="sortie-check"></div>
+      <button id="btn-sortie" class="big primary" data-i18n="G020">出 撃</button>
+      <div class="help" data-i18n="G021">
+        <h4>戦闘中の操作</h4>
+        <p>ロボットは<b>回路プログラム</b>に従って自律戦闘します。<kbd>Space</kbd> 一時停止（表示の切り替えもここで） / <kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> 速度 ×1・×2・×4 / <kbd>Q</kbd><kbd>E</kbd> 出力配分 / ホイール ズーム / <kbd>BackSpace</kbd> 撤退</p>
+        <p><kbd>M</kbd> で回路を切り替え（回路1→2→3→1）：ガレージで組んだ回路1〜3を戦闘中に入れ替えられます。回路ごとに続きから動きます（対戦では切り替えられません）</p>
+      </div>
+    </div>
+  </div>
+  <!-- 対戦（versus.js）：対戦用データの書き出し・読み込みと対戦相手の選択。中身は garage.js の renderVersus -->
+  <div id="tab-versus" class="tab">
+    <div id="versus" class="sortie versus"></div>
+    <input type="file" id="vs-file" accept=".json,application/json" multiple hidden>
+  </div>
+  <!-- 回路タブを抜けるときの確認 -->
+  <div id="orphan-dialog" class="dialog">
+    <div class="dialog-box">
+      <h2 data-i18n="G022">未接続のタイルがあります</h2>
+      <div id="orphan-body"></div>
+      <div class="dialog-btns">
+        <button id="orphan-stay" data-i18n="G023">回路に戻る（N）</button>
+        <button id="orphan-keep" data-i18n="G024">残して移動</button>
+        <button id="orphan-clear" class="primary" data-i18n="G025">消去して移動</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== 戦闘 ============================== -->
+<section id="screen-battle" class="screen">
+  <canvas id="battle"></canvas>
+  <!-- 画面下の操作ボタン（スマートフォンなどキーの無い端末・狭い画面で出す。battle.js の bindCtl） -->
+  <div id="battle-ctl" class="battle-ctl">
+    <button data-act="pause">❚❚</button>
+    <button data-act="speed">×1</button>
+    <button data-act="circuit" class="circ">回路1</button>
+    <button data-act="leg" class="leg" data-i18n="B111">脚＋</button>
+    <button data-act="arm" class="arm" data-i18n="B116">腕＋</button>
+    <button data-act="retreat" class="danger">撤退</button>
+  </div>
+  <div id="confirm" class="dialog">
+    <div class="dialog-box">
+      <h2 id="confirm-title"></h2>
+      <div id="confirm-body"></div>
+      <div class="dialog-btns">
+        <button id="confirm-no" data-i18n="B001">基地に帰還（N）</button>
+        <button id="confirm-yes" class="primary">次の地区へ（Enter）</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== レポート ============================== -->
+<section id="screen-report" class="screen">
+  <div id="report"></div>
+</section>
+
+<!-- ============================== エンディング（ending.js） ==============================
+     レベルごとに地底のマシン3機をはじめて倒しきると流す：エピローグ（#ending-epi）→ スタッフロール（#ending-roll）→ 戦闘結果 -->
+<section id="screen-ending" class="screen">
+  <div id="ending-epi" class="ending-epi"></div>
+  <div id="ending-roll" class="ending-roll"><div class="roll-inner"></div></div>
+  <p id="ending-prompt" class="ending-prompt"></p>
+  <p id="ending-hint" class="ending-hint"></p>
+  <button id="ending-skip" class="ending-skip"></button>
+</section>
+
+<!-- 戦闘中の一時停止メニュー（battle.js の syncPauseMenu）
+     画面全体の暗幕（#pause-menu）の上にウィンドウ（.pm-box）を出す。戦闘画面の操作ボタン・右下の音量パネルなど、ほかの UI は暗幕の後ろ。
+     戦闘画面（#screen-battle）の中に置くと音量パネルより手前に出せないので、外に置く -->
+<div id="pause-menu" class="pause-menu">
+  <div class="pm-box">
+    <h2>PAUSE</h2>
+    <button class="pm-resume primary" data-i18n="B130">再開（Space）</button>
+  </div>
+</div>
+
+<!-- ゲーム内の確認ダイアログ（main.js の Ask。ブラウザの confirm は全画面が解除されるため使わない） -->
+<div id="ask-dialog" class="dialog">
+  <div class="dialog-box">
+    <div id="ask-body"></div>
+    <div class="dialog-btns">
+      <button id="ask-no" data-i18n="C016">キャンセル</button>
+      <button id="ask-yes" class="primary" data-i18n="C015">はい</button>
+    </div>
+  </div>
+</div>
+
+<script src="js/lang.js?v=20261206-092441"></script>
+<script src="js/i18n.js?v=20261206-092441"></script>
+<script src="js/data.js?v=20261206-092441"></script>
+<script src="js/audio.js?v=20261206-092441"></script>
+<script src="js/field.js?v=20261206-092441"></script>
+<script src="js/robot.js?v=20261206-092441"></script>
+<script src="js/parts-art.js?v=20261206-092441"></script>
+<script src="js/enemy-art.js?v=20261206-092441"></script>
+<script src="js/circuit.js?v=20261206-092441"></script>
+<script src="js/battle.js?v=20261206-092441"></script>
+<script src="js/boss-spider.js?v=20261206-092441"></script>
+<script src="js/versus.js?v=20261206-092441"></script>
+<script src="js/abyss.js?v=20261206-092441"></script>
+<script src="js/garage.js?v=20261206-092441"></script>
+<script src="js/report.js?v=20261206-092441"></script>
+<script src="js/mech3d.js?v=20261206-092441"></script>
+<script src="js/enemy3d.js?v=20261206-092441"></script>
+<script src="js/shot3d.js?v=20261206-092441"></script>
+<script src="js/fx3d.js?v=20261206-092441"></script>
+<script src="js/view3d.js?v=20261206-092441"></script>
+<script src="js/savefile.js?v=20261206-092441"></script>
+<script src="js/ending.js?v=20261206-092441"></script>
+<script src="js/main.js?v=20261206-092441"></script>
+</body>
+</html>
